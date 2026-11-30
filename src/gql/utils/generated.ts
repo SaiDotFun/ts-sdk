@@ -29,46 +29,6 @@ export type GQLBlock = {
   readonly num_txs: Scalars['Int']['output'];
 };
 
-/** Sparse execution data retained for one block. */
-export type GQLBlockData = {
-  readonly __typename?: 'BlockData';
-  /** Block height for this retained execution data. */
-  readonly block: Scalars['Int']['output'];
-  /** All retained events in execution order, including block lifecycle events. */
-  readonly events: ReadonlyArray<GQLBlockEvent>;
-  /** All included Cosmos transactions, ordered by txIdxComet. */
-  readonly txs: ReadonlyArray<GQLTx>;
-};
-
-/** Selects retained transaction and event data by block height. */
-export type GQLBlockDataFilter = {
-  /** An equality or range predicate for the containing block height. */
-  readonly block: GQLIntFilter;
-};
-
-export enum GQLBlockDataOrder {
-  GQLBlock = 'block'
-}
-
-/** One retained ABCI event. */
-export type GQLBlockEvent = {
-  readonly __typename?: 'BlockEvent';
-  /** Ordered key/value pairs. Every inner array contains the key followed by its value. */
-  readonly attributes: ReadonlyArray<ReadonlyArray<Scalars['String']['output']>>;
-  /** Block-results phase that reported this event. */
-  readonly phase: GQLBlockEventPhase;
-  /** Zero-based CometBFT transaction position, or null for lifecycle events. */
-  readonly txIdxComet?: Maybe<Scalars['Int']['output']>;
-  /** Unmodified ABCI event type. */
-  readonly type: Scalars['String']['output'];
-};
-
-export enum GQLBlockEventPhase {
-  GQLBeginBlock = 'BEGIN_BLOCK',
-  GQLEndBlock = 'END_BLOCK',
-  GQLTx = 'TX'
-}
-
 export type GQLBybitResponse = {
   readonly __typename?: 'BybitResponse';
   readonly ask1Price: Scalars['String']['output'];
@@ -122,25 +82,6 @@ export enum GQLDelegationOrder {
   GQLValidatorAddress = 'validator_address'
 }
 
-export type GQLEmployee = {
-  readonly __typename?: 'Employee';
-  readonly email: Scalars['String']['output'];
-  readonly instagram: Scalars['String']['output'];
-  readonly name: Scalars['String']['output'];
-  readonly phone: Scalars['String']['output'];
-  readonly telegram: Scalars['String']['output'];
-  readonly twitter: Scalars['String']['output'];
-};
-
-export type GQLEmployeeFilter = {
-  readonly email?: InputMaybe<Scalars['String']['input']>;
-  readonly instagram?: InputMaybe<Scalars['String']['input']>;
-  readonly name?: InputMaybe<Scalars['String']['input']>;
-  readonly phone?: InputMaybe<Scalars['String']['input']>;
-  readonly telegram?: InputMaybe<Scalars['String']['input']>;
-  readonly twitter?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type GQLEvent = {
   readonly __typename?: 'Event';
   readonly attributes: ReadonlyArray<GQLEventAttribute>;
@@ -161,10 +102,7 @@ export type GQLEventAttribute = {
 export type GQLEvm = {
   readonly __typename?: 'Evm';
   readonly funTokens: ReadonlyArray<GQLFunToken>;
-  /**
-   * Looks up an indexed `eth.evm.v1.EventEthereumTx` record. Provide exactly
-   * one Ethereum hash or CometBFT transaction hash.
-   */
+  /** Looks up an indexed EVM message by exactly one transaction hash. */
   readonly tx?: Maybe<GQLEvmTransaction>;
 };
 
@@ -173,29 +111,25 @@ export type GQLEvmGqlTxArgs = {
   where: GQLEvmTransactionFilter;
 };
 
-/** An indexed `eth.evm.v1.EventEthereumTx` record. */
+/** An indexed EVM message, including failed transactions. */
 export type GQLEvmTransaction = {
   readonly __typename?: 'EvmTransaction';
-  /** Amount string emitted by `eth.evm.v1.EventEthereumTx`. */
-  readonly amount: Scalars['String']['output'];
-  /** Block that emitted the EVM transaction event. */
+  /** @deprecated Use value */
+  readonly amount?: Maybe<Scalars['String']['output']>;
   readonly block: GQLBlock;
-  /** Uppercase hexadecimal CometBFT hash of the enclosing Cosmos transaction. */
   readonly cometHash: Scalars['String']['output'];
-  /** Canonical 0x-prefixed Ethereum transaction hash. */
-  readonly ethHash: Scalars['String']['output'];
-  /** Event sequence number in the Heart Monitor event index, not the block position. */
-  readonly eventSeqNo: Scalars['Int']['output'];
-  /** Gas used value emitted by `eth.evm.v1.EventEthereumTx`. */
-  readonly gasUsed: Scalars['Int']['output'];
-  /** Recipient value emitted by `eth.evm.v1.EventEthereumTx`. */
-  readonly recipient: Scalars['String']['output'];
-  /** Zero-based EVM transaction position reported by EventEthereumTx. */
-  readonly txIdxEvm: Scalars['Int']['output'];
-  /** Transaction sequence number in the Heart Monitor event index, not the block position. */
+  readonly error?: Maybe<Scalars['String']['output']>;
+  readonly ethHash?: Maybe<Scalars['String']['output']>;
+  readonly eventSeqNo?: Maybe<Scalars['Int']['output']>;
+  readonly gasUsed?: Maybe<Scalars['Int']['output']>;
+  readonly method?: Maybe<Scalars['String']['output']>;
+  readonly msgSeqNo: Scalars['Int']['output'];
+  readonly recipient?: Maybe<Scalars['String']['output']>;
+  readonly sender?: Maybe<Scalars['String']['output']>;
+  readonly txCode: Scalars['Int']['output'];
+  readonly txIdxEvm?: Maybe<Scalars['Int']['output']>;
   readonly txSeqNo: Scalars['Int']['output'];
-  /** EVM execution error emitted by `eth.evm.v1.EventEthereumTx`, or an empty string. */
-  readonly vmError: Scalars['String']['output'];
+  readonly value?: Maybe<Scalars['String']['output']>;
 };
 
 /** Selects an EVM transaction by exactly one supported hash. */
@@ -204,34 +138,6 @@ export type GQLEvmTransactionFilter = {
   readonly cometHash?: InputMaybe<Scalars['String']['input']>;
   /** Canonical 0x-prefixed Ethereum transaction hash. */
   readonly ethHash?: InputMaybe<Scalars['String']['input']>;
-};
-
-/** EVM transaction data decoded from a retained MsgEthereumTx. */
-export type GQLEvmTx = {
-  readonly __typename?: 'EvmTx';
-  readonly chainId: Scalars['String']['output'];
-  readonly from: Scalars['String']['output'];
-  /** EVM gas limit. */
-  readonly gas: Scalars['String']['output'];
-  /** Legacy or EIP-2930 gas price. */
-  readonly gasPrice?: Maybe<Scalars['String']['output']>;
-  /** EVM gas used reported by EventEthereumTx. */
-  readonly gasUsed?: Maybe<Scalars['String']['output']>;
-  /** 0x-prefixed EVM call data. */
-  readonly inputHex: Scalars['String']['output'];
-  /** EIP-1559 maximum fee per gas. */
-  readonly maxFeePerGas?: Maybe<Scalars['String']['output']>;
-  /** EIP-1559 maximum priority fee per gas. */
-  readonly maxPriorityFeePerGas?: Maybe<Scalars['String']['output']>;
-  readonly nonce: Scalars['String']['output'];
-  /** Recipient address, or null for contract creation. */
-  readonly to?: Maybe<Scalars['String']['output']>;
-  /** EVM transaction position reported by EventEthereumTx. */
-  readonly txIdxEvm?: Maybe<Scalars['Int']['output']>;
-  readonly type: Scalars['Int']['output'];
-  readonly value: Scalars['String']['output'];
-  /** EVM execution error. An empty string means EventEthereumTx reported success. */
-  readonly vmError?: Maybe<Scalars['String']['output']>;
 };
 
 export type GQLFeatureFlags = {
@@ -511,16 +417,6 @@ export type GQLIntFilter = {
   readonly lte?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type GQLInternal = {
-  readonly __typename?: 'Internal';
-  readonly employee?: Maybe<GQLEmployee>;
-};
-
-
-export type GQLInternalGqlEmployeeArgs = {
-  where: GQLEmployeeFilter;
-};
-
 export type GQLMarketing = {
   readonly __typename?: 'Marketing';
   readonly isTaskCompleted: Scalars['Boolean']['output'];
@@ -539,6 +435,7 @@ export type GQLMessage = {
   readonly contractAddr?: Maybe<Scalars['String']['output']>;
   readonly funds?: Maybe<ReadonlyArray<GQLToken>>;
   readonly msgSeqNo: Scalars['Int']['output'];
+  readonly recipientAddr?: Maybe<Scalars['String']['output']>;
   readonly senderAddr?: Maybe<Scalars['String']['output']>;
   readonly txCode: Scalars['Int']['output'];
   readonly txHash: Scalars['String']['output'];
@@ -607,19 +504,21 @@ export type GQLProxiesGqlUnstoppableDomainsArgs = {
 
 export type GQLQuery = {
   readonly __typename?: 'Query';
-  /** Returns sparse retained transaction and event data for matching block heights. */
-  readonly blockData: ReadonlyArray<GQLBlockData>;
+  /** @deprecated No longer tracked; returns an empty list */
   readonly communityPool: ReadonlyArray<GQLToken>;
   /** @deprecated Moved to staking sub schema */
   readonly delegations: ReadonlyArray<GQLDelegation>;
   readonly evm: GQLEvm;
   readonly featureFlags: GQLFeatureFlags;
   readonly governance: GQLGovernance;
+  /** @deprecated No longer tracked; returns empty data */
   readonly ibc: GQLIbc;
+  /** @deprecated No longer tracked; returns empty data */
   readonly inflation: GQLInflation;
-  readonly internal: GQLInternal;
+  /** @deprecated No longer tracked; returns empty data */
   readonly marketing: GQLMarketing;
   readonly messages: ReadonlyArray<GQLMessage>;
+  /** @deprecated No longer tracked; returns empty data */
   readonly oracle: GQLOracle;
   readonly proxies: GQLProxies;
   /** @deprecated Moved to staking sub schema */
@@ -627,8 +526,6 @@ export type GQLQuery = {
   readonly staking: GQLStaking;
   /** @deprecated Will be removed next release */
   readonly stats: GQLStats;
-  /** Returns one committed transaction from its CometBFT or EVM transaction hash. */
-  readonly tx?: Maybe<GQLTx>;
   /** @deprecated Moved to staking sub schema */
   readonly unbondings: ReadonlyArray<GQLUnbonding>;
   readonly user?: Maybe<GQLUser>;
@@ -636,15 +533,6 @@ export type GQLQuery = {
   /** @deprecated Moved to staking sub schema */
   readonly validators: ReadonlyArray<GQLValidator>;
   readonly wasm: GQLWasm;
-};
-
-
-export type GQLQueryGqlBlockDataArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
-  order?: InputMaybe<GQLBlockDataOrder>;
-  orderDesc?: InputMaybe<Scalars['Boolean']['input']>;
-  where: GQLBlockDataFilter;
 };
 
 
@@ -678,11 +566,6 @@ export type GQLQueryGqlRedelegationsArgs = {
   order_by?: InputMaybe<GQLRedelegationOrder>;
   order_desc?: InputMaybe<Scalars['Boolean']['input']>;
   where?: InputMaybe<GQLRedelegationFilter>;
-};
-
-
-export type GQLQueryGqlTxArgs = {
-  txHash: Scalars['String']['input'];
 };
 
 
@@ -918,34 +801,6 @@ export enum GQLTokenType {
   GQLErc20 = 'erc20'
 }
 
-/** One Cosmos transaction retained from a committed block. */
-export type GQLTx = {
-  readonly __typename?: 'Tx';
-  /** Containing block height. */
-  readonly block: Scalars['Int']['output'];
-  /** CometBFT DeliverTx code. Zero means the Cosmos transaction succeeded. */
-  readonly code: Scalars['Int']['output'];
-  readonly codespace: Scalars['String']['output'];
-  /** Uppercase hexadecimal CometBFT hash of the encoded Cosmos transaction. */
-  readonly cometHash: Scalars['String']['output'];
-  /** CometBFT DeliverTx data, represented as Base64. */
-  readonly dataBase64: Scalars['String']['output'];
-  /** Canonical 0x-prefixed EVM hash when this is a MsgEthereumTx. */
-  readonly ethHash?: Maybe<Scalars['String']['output']>;
-  /** Retained transaction-origin events, ordered by their source event position. */
-  readonly events: ReadonlyArray<GQLBlockEvent>;
-  /** EVM transaction fields decoded from the archived MsgEthereumTx, when present. */
-  readonly evm?: Maybe<GQLEvmTx>;
-  readonly gasUsed: Scalars['Int']['output'];
-  readonly gasWanted: Scalars['Int']['output'];
-  readonly info: Scalars['String']['output'];
-  readonly log: Scalars['String']['output'];
-  /** Complete encoded Cosmos transaction, represented as Base64. */
-  readonly txBytesBase64: Scalars['String']['output'];
-  /** Zero-based position of this Cosmos transaction in its CometBFT block. */
-  readonly txIdxComet: Scalars['Int']['output'];
-};
-
 export type GQLUnbonding = {
   readonly __typename?: 'Unbonding';
   readonly amount: Scalars['Int']['output'];
@@ -993,6 +848,7 @@ export type GQLUser = {
   readonly all_balances: ReadonlyArray<GQLBalance>;
   readonly balances: ReadonlyArray<GQLToken>;
   readonly created_block: GQLBlock;
+  /** @deprecated No longer tracked; always false */
   readonly is_blocked?: Maybe<Scalars['Boolean']['output']>;
 };
 
