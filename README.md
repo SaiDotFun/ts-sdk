@@ -15,8 +15,8 @@ The official TypeScript SDK for the Nibiru blockchain!
 </a>
 
 <!-- Badge | Test workflows -->
-<a target="_blank" href="https://github.com/NibiruChain/ts-sdk/actions/workflows/test-ts-sdk.yaml" alt="⛓️ Tests @nibiruchain/nibijs">
-  <img src="https://github.com/NibiruChain/ts-sdk/actions/workflows/test-ts-sdk.yaml/badge.svg?branch=main" style="height: 20px">
+<a target="_blank" href="https://github.com/SaiDotFun/ts-sdk/actions/workflows/test-ts-sdk.yaml" alt="⛓️ Tests @nibiruchain/nibijs">
+  <img src="https://github.com/SaiDotFun/ts-sdk/actions/workflows/test-ts-sdk.yaml/badge.svg?branch=main" style="height: 20px">
 </a>
 
 <!-- Badge | NPM downloads -->
@@ -25,7 +25,7 @@ The official TypeScript SDK for the Nibiru blockchain!
 </a>
 
 <!-- Badge | NPM license -->
-<a target="_blank" href="https://github.com/NibiruChain/ts-sdk/blob/main/LICENSE">
+<a target="_blank" href="https://github.com/SaiDotFun/ts-sdk/blob/main/LICENSE">
   <img src="https://img.shields.io/npm/l/express.svg?color=050505" style="height: 20px">
 </a>
 
@@ -103,7 +103,7 @@ console.log("block: %o", block)
 
 ### Indexer queries
 
-Heart Monitor examples for balances, transaction history, IBC transfers, staking, and oracle prices are in [QUERIES.md](https://github.com/NibiruChain/ts-sdk/blob/main/QUERIES.md).
+Heart Monitor examples for balances, transaction history, IBC transfers, staking, and oracle prices are in [QUERIES.md](https://github.com/SaiDotFun/ts-sdk/blob/main/QUERIES.md).
 
 ### Example: Sending funds
 
@@ -194,7 +194,7 @@ console.log("balances: %o", balances)
    yarn build
    ```
 
-See [HACKING.md](https://github.com/NibiruChain/ts-sdk/blob/main/HACKING.md) for the full development guide. It includes instructions on:
+See [HACKING.md](https://github.com/SaiDotFun/ts-sdk/blob/main/HACKING.md) for the full development guide. It includes instructions on:
 
 1. Running tests
 2. Generating code for the @nibiruchain/protojs package
@@ -204,7 +204,7 @@ See [HACKING.md](https://github.com/NibiruChain/ts-sdk/blob/main/HACKING.md) for
 
 ## 🔓 License
 
-This software is licensed under the MIT license. See [LICENSE](https://github.com/NibiruChain/ts-sdk/blob/main/LICENSE) for full disclosure.
+This software is licensed under the MIT license. See [LICENSE](https://github.com/SaiDotFun/ts-sdk/blob/main/LICENSE) for full disclosure.
 
 © 2023 Nibi, Inc.
 

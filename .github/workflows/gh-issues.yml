@@ -17,7 +17,7 @@ jobs:
     name: "Add GH ticket to project"
     runs-on: ubuntu-latest
     steps:
-      # Rationale: https://github.com/NibiruChain/nibiru/issues/2807
+      # Rationale: https://github.com/SaiDotFun/nibiru/issues/2807
       # Unreleased upstream fix: v2.0.0 and earlier fail when parallel runs
       # add the same issue ("Content already exists in this project").
       - uses: actions/add-to-project@10852874378313643e82f7be4d23615b23a22d99

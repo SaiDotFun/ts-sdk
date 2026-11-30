@@ -125,7 +125,7 @@ export const Localnet: Chain = {
  * For an updated list of active networks, see:
  *
  * - <a href="https://nibiru.fi/docs/">Nibiru Networks | Nibiru Docs (Recommended)</a>
- * - <a href="https://github.com/NibiruChain/Networks/tree/main">NibiruChain/Networks (GitHub)</a>
+ * - <a href="https://github.com/SaiDotFun/Networks/tree/main">NibiruChain/Networks (GitHub)</a>
  *
  * By default, the "Testnet" function returns the permanent testnet if no
  * arguments are passed.

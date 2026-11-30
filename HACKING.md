@@ -13,7 +13,7 @@ Tests are run against a live devnet using `jest`.
 
 ## Generating types with protocol buffers
 
-The JS types for Nibiru are generated from the [blockchain's `.proto` files](https://github.com/NibiruChain/nibiru/tree/master/proto). The `protocgen.sh` script copies these files and scaffolds code into the `@nibiruchain/protojs` package. Run it with:
+The JS types for Nibiru are generated from the [blockchain's `.proto` files](https://github.com/SaiDotFun/nibiru/tree/master/proto). The `protocgen.sh` script copies these files and scaffolds code into the `@nibiruchain/protojs` package. Run it with:
 
 ```sh
 yarn clean
@@ -41,7 +41,7 @@ yarn docgen
 ```
 
 > **Note**
-> The `docgen:md` is run automatically as a part of the `build` script. THis is to make sure that the latest documentation is available for access from the [NibiruChain/docs-nibiru repo](https://github.com/NibiruChain/docs-nibiru).
+> The `docgen:md` is run automatically as a part of the `build` script. THis is to make sure that the latest documentation is available for access from the [NibiruChain/docs-nibiru repo](https://github.com/SaiDotFun/docs-nibiru).
 
 References:
 
