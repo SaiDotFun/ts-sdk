@@ -267,7 +267,7 @@ export interface MsgConvertEvmToCoin {
    * is not bijective for these types of accounts.
    *
    * See [bug(evm): nibid q evm account is not symmetric for wasm
-   * addresses](https://github.com/NibiruChain/nibiru/issues/2138)
+   * addresses](https://github.com/SaiDotFun/nibiru/issues/2138)
    */
   toAddr: string;
 }

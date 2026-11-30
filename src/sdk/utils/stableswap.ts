@@ -5,7 +5,7 @@ BigNumber.set({ ROUNDING_MODE: BigNumber.ROUND_FLOOR })
 /**
  * StableSwap contains the logic for exchanging tokens
  *
- * Based on: https://github.com/NibiruChain/nibiru/blob/master/contrib/scripts/testing/stableswap_model.py
+ * Based on: https://github.com/SaiDotFun/nibiru/blob/master/contrib/scripts/testing/stableswap_model.py
  *
  * Constructor:
  * @param {BigNumber} Amplification
