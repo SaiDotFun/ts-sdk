@@ -1,3 +1,8 @@
+## <small>6.4.3 (2026-11-30)</small>
+
+- fix: references to old nibiru organization ([c91a526](https://github.com/SaiDotFun/ts-sdk/commit/c91a526))
+- ci: route issue automation to SaiDotFun Project 1 (#423) ([0c4e097](https://github.com/SaiDotFun/ts-sdk/commit/0c4e097)), closes [#423](https://github.com/SaiDotFun/ts-sdk/issues/423)
+
 ## <small>6.4.2 (2026-10-27)</small>
 
 - chore: improve test coverage (#421) ([ec92651](https://github.com/NibiruChain/ts-sdk/commit/ec92651)), closes [#421](https://github.com/NibiruChain/ts-sdk/issues/421)

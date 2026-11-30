@@ -9,6 +9,8 @@ directive @defer(
   label: String
 ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
 
+directive @goField(forceResolver: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
 directive @goModel(model: String, models: [String!]) on ENUM | INPUT_OBJECT | INTERFACE | OBJECT | SCALAR | UNION
 
 type Balance {
@@ -21,55 +23,6 @@ type Block {
   block_duration: Float!
   block_ts: Int!
   num_txs: Int!
-}
-
-"""Sparse execution data retained for one block."""
-type BlockData {
-  """Block height for this retained execution data."""
-  block: Int!
-
-  """
-  All retained events in execution order, including block lifecycle events.
-  """
-  events: [BlockEvent!]!
-
-  """All included Cosmos transactions, ordered by txIdxComet."""
-  txs: [Tx!]!
-}
-
-"""Selects retained transaction and event data by block height."""
-input BlockDataFilter {
-  """An equality or range predicate for the containing block height."""
-  block: IntFilter!
-}
-
-enum BlockDataOrder {
-  block
-}
-
-"""One retained ABCI event."""
-type BlockEvent {
-  """
-  Ordered key/value pairs. Every inner array contains the key followed by its value.
-  """
-  attributes: [[String!]!]!
-
-  """Block-results phase that reported this event."""
-  phase: BlockEventPhase!
-
-  """
-  Zero-based CometBFT transaction position, or null for lifecycle events.
-  """
-  txIdxComet: Int
-
-  """Unmodified ABCI event type."""
-  type: String!
-}
-
-enum BlockEventPhase {
-  BEGIN_BLOCK
-  END_BLOCK
-  TX
 }
 
 type BybitResponse {
@@ -123,24 +76,6 @@ enum DelegationOrder {
   validator_address
 }
 
-type Employee {
-  email: String!
-  instagram: String!
-  name: String!
-  phone: String!
-  telegram: String!
-  twitter: String!
-}
-
-input EmployeeFilter {
-  email: String
-  instagram: String
-  name: String
-  phone: String
-  telegram: String
-  twitter: String
-}
-
 type Event {
   attributes: [EventAttribute!]!
   block: Block!
@@ -159,52 +94,27 @@ type EventAttribute {
 type Evm {
   funTokens: [FunToken!]!
 
-  """
-  Looks up an indexed `eth.evm.v1.EventEthereumTx` record. Provide exactly
-  one Ethereum hash or CometBFT transaction hash.
-  """
+  """Looks up an indexed EVM message by exactly one transaction hash."""
   tx(where: EvmTransactionFilter!): EvmTransaction
 }
 
-"""An indexed `eth.evm.v1.EventEthereumTx` record."""
+"""An indexed EVM message, including failed transactions."""
 type EvmTransaction {
-  """Amount string emitted by `eth.evm.v1.EventEthereumTx`."""
-  amount: String!
-
-  """Block that emitted the EVM transaction event."""
+  amount: String @deprecated(reason: "Use value")
   block: Block!
-
-  """
-  Uppercase hexadecimal CometBFT hash of the enclosing Cosmos transaction.
-  """
   cometHash: String!
-
-  """Canonical 0x-prefixed Ethereum transaction hash."""
-  ethHash: String!
-
-  """
-  Event sequence number in the Heart Monitor event index, not the block position.
-  """
-  eventSeqNo: Int!
-
-  """Gas used value emitted by `eth.evm.v1.EventEthereumTx`."""
-  gasUsed: Int!
-
-  """Recipient value emitted by `eth.evm.v1.EventEthereumTx`."""
-  recipient: String!
-
-  """Zero-based EVM transaction position reported by EventEthereumTx."""
-  txIdxEvm: Int!
-
-  """
-  Transaction sequence number in the Heart Monitor event index, not the block position.
-  """
+  error: String
+  ethHash: String
+  eventSeqNo: Int
+  gasUsed: Int
+  method: String
+  msgSeqNo: Int!
+  recipient: String
+  sender: String
+  txCode: Int!
+  txIdxEvm: Int
   txSeqNo: Int!
-
-  """
-  EVM execution error emitted by `eth.evm.v1.EventEthereumTx`, or an empty string.
-  """
-  vmError: String!
+  value: String
 }
 
 """Selects an EVM transaction by exactly one supported hash."""
@@ -216,44 +126,6 @@ input EvmTransactionFilter {
 
   """Canonical 0x-prefixed Ethereum transaction hash."""
   ethHash: String
-}
-
-"""EVM transaction data decoded from a retained MsgEthereumTx."""
-type EvmTx {
-  chainId: String!
-  from: String!
-
-  """EVM gas limit."""
-  gas: String!
-
-  """Legacy or EIP-2930 gas price."""
-  gasPrice: String
-
-  """EVM gas used reported by EventEthereumTx."""
-  gasUsed: String
-
-  """0x-prefixed EVM call data."""
-  inputHex: String!
-
-  """EIP-1559 maximum fee per gas."""
-  maxFeePerGas: String
-
-  """EIP-1559 maximum priority fee per gas."""
-  maxPriorityFeePerGas: String
-  nonce: String!
-
-  """Recipient address, or null for contract creation."""
-  to: String
-
-  """EVM transaction position reported by EventEthereumTx."""
-  txIdxEvm: Int
-  type: Int!
-  value: String!
-
-  """
-  EVM execution error. An empty string means EventEthereumTx reported success.
-  """
-  vmError: String
 }
 
 type FeatureFlags {
@@ -468,10 +340,6 @@ input IntFilter {
   lte: Int
 }
 
-type Internal {
-  employee(where: EmployeeFilter!): Employee
-}
-
 type Marketing {
   isTaskCompleted(taskId: String!, userAddress: String!): Boolean!
 }
@@ -482,6 +350,7 @@ type Message {
   contractAddr: String
   funds: [Token!]
   msgSeqNo: Int!
+  recipientAddr: String
   senderAddr: String
   txCode: Int!
   txHash: String!
@@ -530,30 +399,20 @@ type Proxies {
 }
 
 type Query {
-  """
-  Returns sparse retained transaction and event data for matching block heights.
-  """
-  blockData(limit: Int, offset: Int, order: BlockDataOrder, orderDesc: Boolean, where: BlockDataFilter!): [BlockData!]!
-  communityPool(limit: Int, order_by: CommunityPoolOrder, order_desc: Boolean, where: CommunityPoolFilter): [Token!]!
+  communityPool(limit: Int, order_by: CommunityPoolOrder, order_desc: Boolean, where: CommunityPoolFilter): [Token!]! @deprecated(reason: "No longer tracked; returns an empty list")
   delegations(limit: Int, order_by: DelegationOrder, order_desc: Boolean, where: DelegationFilter): [Delegation!]! @deprecated(reason: "Moved to staking sub schema")
   evm: Evm!
   featureFlags: FeatureFlags!
   governance: Governance!
-  ibc: IBC!
-  inflation: Inflation!
-  internal: Internal!
-  marketing: Marketing!
+  ibc: IBC! @deprecated(reason: "No longer tracked; returns empty data")
+  inflation: Inflation! @deprecated(reason: "No longer tracked; returns empty data")
+  marketing: Marketing! @deprecated(reason: "No longer tracked; returns empty data")
   messages(limit: Int, offset: Int, order_by: MessagesOrder, order_desc: Boolean, where: MessagesFilter): [Message!]!
-  oracle: Oracle!
+  oracle: Oracle! @deprecated(reason: "No longer tracked; returns empty data")
   proxies: Proxies!
   redelegations(limit: Int, order_by: RedelegationOrder, order_desc: Boolean, where: RedelegationFilter): [Redelegation!]! @deprecated(reason: "Moved to staking sub schema")
   staking: Staking!
   stats: Stats! @deprecated(reason: "Will be removed next release")
-
-  """
-  Returns one committed transaction from its CometBFT or EVM transaction hash.
-  """
-  tx(txHash: String!): Tx
   unbondings(limit: Int, order_by: UnbondingOrder, order_desc: Boolean, where: UnbondingFilter): [Unbonding!]! @deprecated(reason: "Moved to staking sub schema")
   user(where: UserFilter!): User
   users(limit: Int, order_by: UserOrder, order_desc: Boolean, where: UsersFilter): [User!]!
@@ -701,45 +560,6 @@ enum TokenType {
   erc20
 }
 
-"""One Cosmos transaction retained from a committed block."""
-type Tx {
-  """Containing block height."""
-  block: Int!
-
-  """CometBFT DeliverTx code. Zero means the Cosmos transaction succeeded."""
-  code: Int!
-  codespace: String!
-
-  """Uppercase hexadecimal CometBFT hash of the encoded Cosmos transaction."""
-  cometHash: String!
-
-  """CometBFT DeliverTx data, represented as Base64."""
-  dataBase64: String!
-
-  """Canonical 0x-prefixed EVM hash when this is a MsgEthereumTx."""
-  ethHash: String
-
-  """
-  Retained transaction-origin events, ordered by their source event position.
-  """
-  events: [BlockEvent!]!
-
-  """
-  EVM transaction fields decoded from the archived MsgEthereumTx, when present.
-  """
-  evm: EvmTx
-  gasUsed: Int!
-  gasWanted: Int!
-  info: String!
-  log: String!
-
-  """Complete encoded Cosmos transaction, represented as Base64."""
-  txBytesBase64: String!
-
-  """Zero-based position of this Cosmos transaction in its CometBFT block."""
-  txIdxComet: Int!
-}
-
 type Unbonding {
   amount: Int!
   completion_time: String!
@@ -783,7 +603,7 @@ type User {
   all_balances: [Balance!]!
   balances: [Token!]!
   created_block: Block!
-  is_blocked: Boolean
+  is_blocked: Boolean @deprecated(reason: "No longer tracked; always false")
 }
 
 type UserContract {
