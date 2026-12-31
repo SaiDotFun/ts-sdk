@@ -76,16 +76,16 @@ export const toSdkDec = (dec: string): string => {
     return "0"
   }
 
+  if (!/^\d+$/.test(sdkDec)) {
+    console.error(`failed to set decimal string with base 10: ${decStr}`)
+    return "0"
+  }
+
   // An sdk.Dec must take up 18 (PRECISION) digits.
   // Add some extra zeros to correct to the Precision factor
   const zerosToAdd = PRECISION - lenDigitBlock
   const zeros = "0".repeat(zerosToAdd)
   sdkDec += zeros
-
-  if (Number.isNaN(parseInt(sdkDec, 10))) {
-    console.error(`failed to set decimal string with base 10: ${sdkDec}`)
-    return "0"
-  }
 
   if (neg) {
     return `-${sdkDec}`
@@ -122,7 +122,7 @@ export const fromSdkDec = (sdkDec: string): number => {
     return 0
   }
 
-  if (Number.isNaN(parseInt(sdkDec, 10))) {
+  if (!/^-?\d+$/.test(sdkDec)) {
     console.error(`failed to convert "${sdkDec}" to a number`)
     return 0
   }
