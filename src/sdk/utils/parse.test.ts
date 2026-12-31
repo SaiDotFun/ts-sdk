@@ -1,5 +1,37 @@
 import { fromSdkDec, toSdkDec, toSdkInt } from "."
 
+describe("sdk.Dec input validation", () => {
+  beforeEach(() => {
+    jest.spyOn(console, "error").mockReturnValue(undefined)
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  test.each(["1e3", "12abc", "-3.2x", "1 2", "--1"])(
+    "rejects malformed decimal %s before scaling",
+    (input) => {
+      expect(toSdkDec(input)).toBe("0")
+      expect(console.error).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  test.each(["1e3", "12abc", "-42x", "1 2"])(
+    "rejects malformed protobuf integer %s",
+    (input) => {
+      expect(fromSdkDec(input)).toBe(0)
+      expect(console.error).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  test("keeps all 18 fractional digits beyond the safe integer range", () => {
+    expect(toSdkDec("-9007199254740993.000000000000000001")).toBe(
+      "-9007199254740993000000000000000001"
+    )
+  })
+})
+
 describe("toSdkDec - float to sdk.Dec conversion", () => {
   interface TestCase {
     name: string
